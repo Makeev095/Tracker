@@ -3,10 +3,11 @@ import UIKit
 final class TrackersViewController: UIViewController {
 
     private let defaultCategoryTitle = "Важное"
+    private let trackerStore = TrackerStore()
+    private let categoryStore = TrackerCategoryStore()
+    private let recordStore = TrackerRecordStore()
 
-    private var categories: [TrackerCategory] = [
-        TrackerCategory(title: "Важное", trackers: [])
-    ]
+    private var categories: [TrackerCategory] = []
     private var completedTrackers: [TrackerRecord] = []
     private var completedTrackerIDs: Set<UUID> = []
     private var visibleCategories: [TrackerCategory] = []
@@ -58,7 +59,9 @@ final class TrackersViewController: UIViewController {
         setupNavigationBar()
         setupCollectionView()
         setupEmptyState()
-        reloadVisibleCategories()
+        trackerStore.delegate = self
+        categoryStore.ensureDefaultCategory(title: defaultCategoryTitle)
+        reloadFromStore()
     }
 
     private func setupNavigationBar() {
@@ -160,18 +163,14 @@ final class TrackersViewController: UIViewController {
         )
     }
 
-    private func addTracker(_ tracker: Tracker) {
-        if let index = categories.firstIndex(where: { $0.title == defaultCategoryTitle }) {
-            let category = categories[index]
-            let updatedCategory = TrackerCategory(
-                title: category.title,
-                trackers: category.trackers + [tracker]
-            )
-            categories = categories.enumerated().map { $0.offset == index ? updatedCategory : $0.element }
-        } else {
-            categories = categories + [TrackerCategory(title: defaultCategoryTitle, trackers: [tracker])]
-        }
+    private func reloadFromStore() {
+        categories = categoryStore.fetchCategories()
+        completedTrackers = recordStore.fetchRecords()
         reloadVisibleCategories()
+    }
+
+    private func addTracker(_ tracker: Tracker) {
+        trackerStore.addTracker(tracker, categoryTitle: defaultCategoryTitle)
     }
 
     private func completedDays(for trackerId: UUID) -> Int {
@@ -281,14 +280,12 @@ extension TrackersViewController: TrackerCellDelegate {
 
         let tracker = visibleCategories[indexPath.section].trackers[indexPath.item]
         if completedTrackerIDs.contains(tracker.id) {
-            completedTrackers = completedTrackers.filter { record in
-                !(record.trackerId == tracker.id && Calendar.current.isDate(record.date, inSameDayAs: currentDate))
-            }
-            completedTrackerIDs.remove(tracker.id)
+            recordStore.deleteRecord(trackerId: tracker.id, date: currentDate)
         } else {
-            completedTrackers = completedTrackers + [TrackerRecord(trackerId: tracker.id, date: currentDate)]
-            completedTrackerIDs.insert(tracker.id)
+            recordStore.addRecord(TrackerRecord(trackerId: tracker.id, date: currentDate))
         }
+        completedTrackers = recordStore.fetchRecords()
+        reloadCompletedIDs()
         cell.updateCompletion(
             completedDays: completedDays(for: tracker.id),
             isCompleted: completedTrackerIDs.contains(tracker.id)
@@ -299,5 +296,11 @@ extension TrackersViewController: TrackerCellDelegate {
 extension TrackersViewController: NewTrackerViewControllerDelegate {
     func didCreateTracker(_ tracker: Tracker) {
         addTracker(tracker)
+    }
+}
+
+extension TrackersViewController: TrackerStoreDelegate {
+    func storeDidUpdate() {
+        reloadFromStore()
     }
 }
