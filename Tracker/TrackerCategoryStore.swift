@@ -1,10 +1,29 @@
 import UIKit
 import CoreData
 
-final class TrackerCategoryStore {
-    private let context: NSManagedObjectContext
+protocol TrackerCategoryStoreDelegate: AnyObject {
+    func storeDidUpdate()
+}
 
-    convenience init() {
+final class TrackerCategoryStore: NSObject {
+    weak var delegate: TrackerCategoryStoreDelegate?
+
+    private let context: NSManagedObjectContext
+    private lazy var fetchedResultsController: NSFetchedResultsController<TrackerCategoryCoreData> = {
+        let request = TrackerCategoryCoreData.fetchRequest()
+        request.sortDescriptors = [NSSortDescriptor(key: "title", ascending: true)]
+        let controller = NSFetchedResultsController(
+            fetchRequest: request,
+            managedObjectContext: context,
+            sectionNameKeyPath: nil,
+            cacheName: nil
+        )
+        controller.delegate = self
+        try? controller.performFetch()
+        return controller
+    }()
+
+    convenience override init() {
         guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
             fatalError("AppDelegate is unavailable")
         }
@@ -13,12 +32,12 @@ final class TrackerCategoryStore {
 
     init(context: NSManagedObjectContext) {
         self.context = context
+        super.init()
+        _ = fetchedResultsController
     }
 
     func fetchCategories() -> [TrackerCategory] {
-        let request = TrackerCategoryCoreData.fetchRequest()
-        request.sortDescriptors = [NSSortDescriptor(key: "title", ascending: true)]
-        let result = (try? context.fetch(request)) ?? []
+        let result = fetchedResultsController.fetchedObjects ?? []
         return result.compactMap { category in
             guard let title = category.title else { return nil }
             let trackers = (category.trackers as? Set<TrackerCoreData>)?
@@ -30,12 +49,13 @@ final class TrackerCategoryStore {
         }
     }
 
-    func ensureDefaultCategory(title: String) {
-        if fetchCategory(title: title) == nil {
-            let category = TrackerCategoryCoreData(context: context)
-            category.title = title
-            save()
-        }
+    func addCategory(title: String) {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        if fetchCategory(title: trimmed) != nil { return }
+        let category = TrackerCategoryCoreData(context: context)
+        category.title = trimmed
+        save()
     }
 
     func fetchCategory(title: String) -> TrackerCategoryCoreData? {
@@ -74,5 +94,11 @@ final class TrackerCategoryStore {
     private func save() {
         guard context.hasChanges else { return }
         try? context.save()
+    }
+}
+
+extension TrackerCategoryStore: NSFetchedResultsControllerDelegate {
+    func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
+        delegate?.storeDidUpdate()
     }
 }

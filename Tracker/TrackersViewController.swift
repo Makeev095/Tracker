@@ -2,7 +2,6 @@ import UIKit
 
 final class TrackersViewController: UIViewController {
 
-    private let defaultCategoryTitle = "Важное"
     private let trackerStore = TrackerStore()
     private let categoryStore = TrackerCategoryStore()
     private let recordStore = TrackerRecordStore()
@@ -60,7 +59,6 @@ final class TrackersViewController: UIViewController {
         setupCollectionView()
         setupEmptyState()
         trackerStore.delegate = self
-        categoryStore.ensureDefaultCategory(title: defaultCategoryTitle)
         reloadFromStore()
     }
 
@@ -169,8 +167,8 @@ final class TrackersViewController: UIViewController {
         reloadVisibleCategories()
     }
 
-    private func addTracker(_ tracker: Tracker) {
-        trackerStore.addTracker(tracker, categoryTitle: defaultCategoryTitle)
+    private func addTracker(_ tracker: Tracker, categoryTitle: String) {
+        trackerStore.addTracker(tracker, categoryTitle: categoryTitle)
     }
 
     private func completedDays(for trackerId: UUID) -> Int {
@@ -294,8 +292,8 @@ extension TrackersViewController: TrackerCellDelegate {
 }
 
 extension TrackersViewController: NewTrackerViewControllerDelegate {
-    func didCreateTracker(_ tracker: Tracker) {
-        addTracker(tracker)
+    func didCreateTracker(_ tracker: Tracker, categoryTitle: String) {
+        addTracker(tracker, categoryTitle: categoryTitle)
     }
 }
 

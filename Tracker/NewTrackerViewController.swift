@@ -1,7 +1,7 @@
 import UIKit
 
 protocol NewTrackerViewControllerDelegate: AnyObject {
-    func didCreateTracker(_ tracker: Tracker)
+    func didCreateTracker(_ tracker: Tracker, categoryTitle: String)
 }
 
 final class NewTrackerViewController: UIViewController {
@@ -15,7 +15,7 @@ final class NewTrackerViewController: UIViewController {
 
     private let isHabit: Bool
     private var selectedSchedule: Set<WeekDay> = []
-    private let selectedCategoryTitle = "Важное"
+    private var selectedCategoryTitle: String?
     private let nameLimit = 38
     private var selectedEmoji: String?
     private var selectedColor: UIColor?
@@ -363,7 +363,7 @@ final class NewTrackerViewController: UIViewController {
 
     @objc private func didTapCreate() {
         let name = (nameTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard isNameValid, let selectedEmoji, let selectedColor else { return }
+        guard isNameValid, let selectedEmoji, let selectedColor, let selectedCategoryTitle else { return }
         if isHabit && selectedSchedule.isEmpty { return }
 
         let tracker = Tracker(
@@ -373,7 +373,7 @@ final class NewTrackerViewController: UIViewController {
             emoji: selectedEmoji,
             schedule: isHabit ? selectedSchedule : []
         )
-        delegate?.didCreateTracker(tracker)
+        delegate?.didCreateTracker(tracker, categoryTitle: selectedCategoryTitle)
         presentingViewController?.dismiss(animated: true)
     }
 
@@ -381,6 +381,7 @@ final class NewTrackerViewController: UIViewController {
         let isEnabled = isNameValid
             && selectedEmoji != nil
             && selectedColor != nil
+            && selectedCategoryTitle != nil
             && (!isHabit || !selectedSchedule.isEmpty)
         createButton.isEnabled = isEnabled
         createButton.backgroundColor = isEnabled
@@ -434,6 +435,13 @@ extension NewTrackerViewController: UITableViewDataSource, UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
+        if indexPath.row == Option.category.rawValue {
+            let categoriesViewController = CategoriesViewController(selectedTitle: selectedCategoryTitle)
+            categoriesViewController.delegate = self
+            navigationController?.pushViewController(categoriesViewController, animated: true)
+            return
+        }
+
         guard isHabit, indexPath.row == Option.schedule.rawValue else { return }
 
         let scheduleViewController = ScheduleViewController(selectedDays: selectedSchedule)
@@ -540,6 +548,14 @@ extension NewTrackerViewController: UITextFieldDelegate {
 extension NewTrackerViewController: ScheduleViewControllerDelegate {
     func didConfirmSchedule(_ schedule: Set<WeekDay>) {
         selectedSchedule = schedule
+        optionsTableView.reloadData()
+        updateCreateButtonState()
+    }
+}
+
+extension NewTrackerViewController: CategoriesViewControllerDelegate {
+    func didSelectCategory(_ title: String) {
+        selectedCategoryTitle = title
         optionsTableView.reloadData()
         updateCreateButtonState()
     }
