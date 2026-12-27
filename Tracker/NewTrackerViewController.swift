@@ -17,8 +17,8 @@ final class NewTrackerViewController: UIViewController {
     private var selectedSchedule: Set<WeekDay> = []
     private let selectedCategoryTitle = "Важное"
     private let nameLimit = 38
-    private let defaultEmoji = "🙂"
-    private let defaultColor = UIColor(red: 253 / 255, green: 76 / 255, blue: 73 / 255, alpha: 1)
+    private var selectedEmoji: String?
+    private var selectedColor: UIColor?
 
     private lazy var clearNameButton: UIButton = {
         let button = UIButton(type: .system)
@@ -86,6 +86,48 @@ final class NewTrackerViewController: UIViewController {
         return view
     }()
 
+    private let emojiTitleLabel: UILabel = {
+        let label = UILabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.text = "Emoji"
+        label.font = UIFont.systemFont(ofSize: 19, weight: .bold)
+        label.textColor = UIColor(named: "ypBlack")
+        return label
+    }()
+
+    private let emojiCollectionView: UICollectionView = {
+        let layout = UICollectionViewFlowLayout()
+        layout.minimumInteritemSpacing = 5
+        layout.minimumLineSpacing = 0
+        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        collectionView.translatesAutoresizingMaskIntoConstraints = false
+        collectionView.backgroundColor = .clear
+        collectionView.isScrollEnabled = false
+        collectionView.register(EmojiCell.self, forCellWithReuseIdentifier: EmojiCell.reuseIdentifier)
+        return collectionView
+    }()
+
+    private let colorTitleLabel: UILabel = {
+        let label = UILabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.text = "Цвет"
+        label.font = UIFont.systemFont(ofSize: 19, weight: .bold)
+        label.textColor = UIColor(named: "ypBlack")
+        return label
+    }()
+
+    private let colorCollectionView: UICollectionView = {
+        let layout = UICollectionViewFlowLayout()
+        layout.minimumInteritemSpacing = 5
+        layout.minimumLineSpacing = 0
+        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        collectionView.translatesAutoresizingMaskIntoConstraints = false
+        collectionView.backgroundColor = .clear
+        collectionView.isScrollEnabled = false
+        collectionView.register(ColorCell.self, forCellWithReuseIdentifier: ColorCell.reuseIdentifier)
+        return collectionView
+    }()
+
     private let buttonsStack: UIStackView = {
         let stack = UIStackView()
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -135,6 +177,10 @@ final class NewTrackerViewController: UIViewController {
 
         optionsTableView.dataSource = self
         optionsTableView.delegate = self
+        emojiCollectionView.dataSource = self
+        emojiCollectionView.delegate = self
+        colorCollectionView.dataSource = self
+        colorCollectionView.delegate = self
         nameTextField.delegate = self
         nameTextField.addTarget(self, action: #selector(didChangeName), for: .editingChanged)
         cancelButton.addTarget(self, action: #selector(didTapCancel), for: .touchUpInside)
@@ -163,6 +209,10 @@ final class NewTrackerViewController: UIViewController {
         contentView.addSubview(nameTextField)
         contentView.addSubview(limitLabel)
         contentView.addSubview(optionsTableView)
+        contentView.addSubview(emojiTitleLabel)
+        contentView.addSubview(emojiCollectionView)
+        contentView.addSubview(colorTitleLabel)
+        contentView.addSubview(colorCollectionView)
         view.addSubview(buttonsStack)
 
         let tableHeight = CGFloat(optionsCount) * 75
@@ -204,8 +254,26 @@ final class NewTrackerViewController: UIViewController {
             optionsTableView.topAnchor.constraint(equalTo: limitLabel.bottomAnchor, constant: 24),
             optionsTableView.leadingAnchor.constraint(equalTo: nameTextField.leadingAnchor),
             optionsTableView.trailingAnchor.constraint(equalTo: nameTextField.trailingAnchor),
-            optionsTableView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24),
             heightConstraint,
+
+            emojiTitleLabel.topAnchor.constraint(equalTo: optionsTableView.bottomAnchor, constant: 32),
+            emojiTitleLabel.leadingAnchor.constraint(equalTo: nameTextField.leadingAnchor, constant: 12),
+            emojiTitleLabel.trailingAnchor.constraint(equalTo: nameTextField.trailingAnchor),
+
+            emojiCollectionView.topAnchor.constraint(equalTo: emojiTitleLabel.bottomAnchor, constant: 24),
+            emojiCollectionView.leadingAnchor.constraint(equalTo: nameTextField.leadingAnchor),
+            emojiCollectionView.trailingAnchor.constraint(equalTo: nameTextField.trailingAnchor),
+            emojiCollectionView.heightAnchor.constraint(equalToConstant: 156),
+
+            colorTitleLabel.topAnchor.constraint(equalTo: emojiCollectionView.bottomAnchor, constant: 16),
+            colorTitleLabel.leadingAnchor.constraint(equalTo: emojiTitleLabel.leadingAnchor),
+            colorTitleLabel.trailingAnchor.constraint(equalTo: nameTextField.trailingAnchor),
+
+            colorCollectionView.topAnchor.constraint(equalTo: colorTitleLabel.bottomAnchor, constant: 24),
+            colorCollectionView.leadingAnchor.constraint(equalTo: nameTextField.leadingAnchor),
+            colorCollectionView.trailingAnchor.constraint(equalTo: nameTextField.trailingAnchor),
+            colorCollectionView.heightAnchor.constraint(equalToConstant: 156),
+            colorCollectionView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24),
 
             buttonsStack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             buttonsStack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
@@ -295,14 +363,14 @@ final class NewTrackerViewController: UIViewController {
 
     @objc private func didTapCreate() {
         let name = (nameTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard isNameValid else { return }
+        guard isNameValid, let selectedEmoji, let selectedColor else { return }
         if isHabit && selectedSchedule.isEmpty { return }
 
         let tracker = Tracker(
             id: UUID(),
             name: name,
-            color: defaultColor,
-            emoji: defaultEmoji,
+            color: selectedColor,
+            emoji: selectedEmoji,
             schedule: isHabit ? selectedSchedule : []
         )
         delegate?.didCreateTracker(tracker)
@@ -310,7 +378,10 @@ final class NewTrackerViewController: UIViewController {
     }
 
     private func updateCreateButtonState() {
-        let isEnabled = isNameValid && (!isHabit || !selectedSchedule.isEmpty)
+        let isEnabled = isNameValid
+            && selectedEmoji != nil
+            && selectedColor != nil
+            && (!isHabit || !selectedSchedule.isEmpty)
         createButton.isEnabled = isEnabled
         createButton.backgroundColor = isEnabled
             ? UIColor(named: "ypBlack")
@@ -389,6 +460,58 @@ extension NewTrackerViewController: UITableViewDataSource, UITableViewDelegate {
         cell.layer.cornerRadius = corners.isEmpty ? 0 : 16
         cell.layer.maskedCorners = corners
         cell.layer.masksToBounds = true
+    }
+}
+
+extension NewTrackerViewController: UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        collectionView === emojiCollectionView ? TrackerPalette.emojis.count : TrackerPalette.colors.count
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        cellForItemAt indexPath: IndexPath
+    ) -> UICollectionViewCell {
+        if collectionView === emojiCollectionView {
+            guard let cell = collectionView.dequeueReusableCell(
+                withReuseIdentifier: EmojiCell.reuseIdentifier,
+                for: indexPath
+            ) as? EmojiCell else {
+                return UICollectionViewCell()
+            }
+            let emoji = TrackerPalette.emojis[indexPath.item]
+            cell.configure(emoji: emoji, isSelected: emoji == selectedEmoji)
+            return cell
+        }
+
+        guard let cell = collectionView.dequeueReusableCell(
+            withReuseIdentifier: ColorCell.reuseIdentifier,
+            for: indexPath
+        ) as? ColorCell else {
+            return UICollectionViewCell()
+        }
+        let color = TrackerPalette.colors[indexPath.item]
+        cell.configure(color: color, isSelected: color.hexString == selectedColor?.hexString)
+        return cell
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        if collectionView === emojiCollectionView {
+            selectedEmoji = TrackerPalette.emojis[indexPath.item]
+            emojiCollectionView.reloadData()
+        } else {
+            selectedColor = TrackerPalette.colors[indexPath.item]
+            colorCollectionView.reloadData()
+        }
+        updateCreateButtonState()
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        layout collectionViewLayout: UICollectionViewLayout,
+        sizeForItemAt indexPath: IndexPath
+    ) -> CGSize {
+        CGSize(width: 52, height: 52)
     }
 }
 
