@@ -33,7 +33,7 @@ final class OnboardingViewController: UIPageViewController {
     private let actionButton: UIButton = {
         let button = UIButton(type: .system)
         button.translatesAutoresizingMaskIntoConstraints = false
-        button.setTitle("Вот это технологии", for: .normal)
+        button.setTitle("Вот это технологии!", for: .normal)
         button.setTitleColor(UIColor(named: "ypWhite"), for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
         button.backgroundColor = UIColor(named: "ypBlack")
