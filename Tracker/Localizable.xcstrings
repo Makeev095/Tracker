@@ -1,0 +1,124 @@
+{
+  "sourceLanguage" : "ru",
+  "strings" : {
+    "trackers.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Trackers" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Трекеры" } }
+      }
+    },
+    "statistics.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Statistics" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Статистика" } }
+      }
+    },
+    "filters.button" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Filters" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Фильтры" } }
+      }
+    },
+    "filters.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Filters" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Фильтры" } }
+      }
+    },
+    "trackers.empty" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "What will we track?" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Что будем отслеживать?" } }
+      }
+    },
+    "trackers.emptySearch" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Nothing found" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Ничего не найдено" } }
+      }
+    },
+    "statistics.empty" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Nothing to analyze yet" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Анализировать пока нечего" } }
+      }
+    },
+    "statistics.completed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Trackers completed" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Трекеров завершено" } }
+      }
+    },
+    "context.edit" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Редактировать" } }
+      }
+    },
+    "context.delete" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Удалить" } }
+      }
+    },
+    "delete.confirm" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Are you sure you want to delete the tracker?" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Уверены, что хотите удалить трекер?" } }
+      }
+    },
+    "common.cancel" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Отменить" } }
+      }
+    },
+    "filters.all" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "All trackers" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Все трекеры" } }
+      }
+    },
+    "filters.today" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Trackers for today" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Трекеры на сегодня" } }
+      }
+    },
+    "filters.completed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Completed" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Завершенные" } }
+      }
+    },
+    "filters.uncompleted" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Uncompleted" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не завершенные" } }
+      }
+    },
+    "days.count" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld day" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld days" } }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld день" } },
+              "few" : { "stringUnit" : { "state" : "translated", "value" : "%lld дня" } },
+              "many" : { "stringUnit" : { "state" : "translated", "value" : "%lld дней" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld дней" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

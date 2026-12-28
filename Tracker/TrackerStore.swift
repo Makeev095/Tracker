@@ -42,6 +42,29 @@ final class TrackerStore: NSObject {
     func addTracker(_ tracker: Tracker, categoryTitle: String) {
         let category = categoryStore.fetchOrCreateCategory(title: categoryTitle)
         let entity = TrackerCoreData(context: context)
+        fill(entity, with: tracker)
+        entity.category = category
+        save()
+    }
+
+    func updateTracker(_ tracker: Tracker, categoryTitle: String) {
+        guard let entity = fetchTracker(id: tracker.id) else { return }
+        fill(entity, with: tracker)
+        entity.category = categoryStore.fetchOrCreateCategory(title: categoryTitle)
+        save()
+    }
+
+    func deleteTracker(id: UUID) {
+        guard let entity = fetchTracker(id: id) else { return }
+        context.delete(entity)
+        save()
+    }
+
+    func categoryTitle(for trackerId: UUID) -> String? {
+        fetchTracker(id: trackerId)?.category?.title
+    }
+
+    private func fill(_ entity: TrackerCoreData, with tracker: Tracker) {
         entity.id = tracker.id
         entity.name = tracker.name
         entity.emoji = tracker.emoji
@@ -50,8 +73,13 @@ final class TrackerStore: NSObject {
             .sorted { $0.rawValue < $1.rawValue }
             .map { String($0.rawValue) }
             .joined(separator: ",")
-        entity.category = category
-        save()
+    }
+
+    private func fetchTracker(id: UUID) -> TrackerCoreData? {
+        let request = TrackerCoreData.fetchRequest()
+        request.predicate = NSPredicate(format: "id == %@", id as CVarArg)
+        request.fetchLimit = 1
+        return try? context.fetch(request).first
     }
 
     private func save() {

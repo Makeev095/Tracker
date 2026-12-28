@@ -2,6 +2,7 @@ import UIKit
 
 protocol NewTrackerViewControllerDelegate: AnyObject {
     func didCreateTracker(_ tracker: Tracker, categoryTitle: String)
+    func didUpdateTracker(_ tracker: Tracker, categoryTitle: String)
 }
 
 final class NewTrackerViewController: UIViewController {
@@ -14,6 +15,7 @@ final class NewTrackerViewController: UIViewController {
     weak var delegate: NewTrackerViewControllerDelegate?
 
     private let isHabit: Bool
+    private let editingTracker: Tracker?
     private var selectedSchedule: Set<WeekDay> = []
     private var selectedCategoryTitle: String?
     private let nameLimit = 38
@@ -159,8 +161,13 @@ final class NewTrackerViewController: UIViewController {
         return button
     }()
 
-    init(isHabit: Bool) {
+    init(isHabit: Bool, tracker: Tracker? = nil, categoryTitle: String? = nil) {
         self.isHabit = isHabit
+        self.editingTracker = tracker
+        self.selectedSchedule = tracker?.schedule ?? []
+        self.selectedCategoryTitle = categoryTitle
+        self.selectedEmoji = tracker?.emoji
+        self.selectedColor = tracker?.color
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -171,7 +178,12 @@ final class NewTrackerViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor(named: "ypWhite") ?? .systemBackground
-        navigationItem.title = isHabit ? "Новая привычка" : "Новое нерегулярное событие"
+        if editingTracker != nil {
+            navigationItem.title = isHabit ? "Редактирование привычки" : "Редактирование события"
+            createButton.setTitle("Сохранить", for: .normal)
+        } else {
+            navigationItem.title = isHabit ? "Новая привычка" : "Новое нерегулярное событие"
+        }
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.hidesBackButton = true
 
@@ -187,6 +199,9 @@ final class NewTrackerViewController: UIViewController {
         createButton.addTarget(self, action: #selector(didTapCreate), for: .touchUpInside)
 
         setupLayout()
+        if let editingTracker {
+            nameTextField.text = editingTracker.name
+        }
         updateClearButton()
         updateCreateButtonState()
         registerKeyboardNotifications()
@@ -367,13 +382,17 @@ final class NewTrackerViewController: UIViewController {
         if isHabit && selectedSchedule.isEmpty { return }
 
         let tracker = Tracker(
-            id: UUID(),
+            id: editingTracker?.id ?? UUID(),
             name: name,
             color: selectedColor,
             emoji: selectedEmoji,
             schedule: isHabit ? selectedSchedule : []
         )
-        delegate?.didCreateTracker(tracker, categoryTitle: selectedCategoryTitle)
+        if editingTracker == nil {
+            delegate?.didCreateTracker(tracker, categoryTitle: selectedCategoryTitle)
+        } else {
+            delegate?.didUpdateTracker(tracker, categoryTitle: selectedCategoryTitle)
+        }
         presentingViewController?.dismiss(animated: true)
     }
 
