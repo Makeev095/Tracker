@@ -12,7 +12,7 @@ final class TabBarController: UITabBarController {
         let trackersViewController = TrackersViewController()
         let trackersNavigationController = UINavigationController(rootViewController: trackersViewController)
         trackersNavigationController.tabBarItem = UITabBarItem(
-            title: "Трекеры",
+            title: L10n.trackersTitle,
             image: UIImage(systemName: "record.circle.fill"),
             selectedImage: nil
         )
@@ -20,7 +20,7 @@ final class TabBarController: UITabBarController {
         let statisticsViewController = StatisticsViewController()
         let statisticsNavigationController = UINavigationController(rootViewController: statisticsViewController)
         statisticsNavigationController.tabBarItem = UITabBarItem(
-            title: "Статистика",
+            title: L10n.statisticsTitle,
             image: UIImage(systemName: "hare.fill"),
             selectedImage: nil
         )

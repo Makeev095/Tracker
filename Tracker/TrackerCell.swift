@@ -103,7 +103,7 @@ final class TrackerCell: UICollectionViewCell {
     }
 
     func updateCompletion(completedDays: Int, isCompleted: Bool) {
-        daysLabel.text = daysString(for: completedDays)
+        daysLabel.text = L10n.daysCount(completedDays)
         let imageName = isCompleted ? "checkmark" : "plus"
         completeButton.setImage(UIImage(systemName: imageName), for: .normal)
         completeButton.alpha = isCompleted ? 0.3 : 1
@@ -113,16 +113,4 @@ final class TrackerCell: UICollectionViewCell {
         delegate?.trackerCellDidTapComplete(self)
     }
 
-    private func daysString(for count: Int) -> String {
-        let remainder10 = count % 10
-        let remainder100 = count % 100
-        if remainder100 >= 11 && remainder100 <= 14 {
-            return "\(count) дней"
-        }
-        switch remainder10 {
-        case 1: return "\(count) день"
-        case 2, 3, 4: return "\(count) дня"
-        default: return "\(count) дней"
-        }
-    }
 }
